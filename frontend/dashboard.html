@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CarPool</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="logo">CarPool</h1>
+            <div class="nav-links">
+                <span id="userName"></span>
+                <button onclick="logout()" class="btn btn-outline">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container dashboard">
+        <div class="dashboard-header">
+            <h2>Welcome to Your Dashboard</h2>
+            <div class="dashboard-actions">
+                <a href="offerRide.html" class="btn btn-primary">Offer a Ride</a>
+                <a href="searchRide.html" class="btn btn-outline">Search for Rides</a>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-section">
+                <h3>My Offered Rides</h3>
+                <div id="myRides">Loading...</div>
+            </div>
+            
+            <div class="dashboard-section">
+                <h3>My Bookings</h3>
+                <div id="myBookings">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Check authentication
+        if (!localStorage.getItem('token')) {
+            window.location.href = 'login.html';
+        }
+
+        // Display user name
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('userName').textContent = `Hello, ${user.name}`;
+
+        // Load my rides
+        async function loadMyRides() {
+            try {
+                const response = await fetch('http://localhost:3000/api/rides/my-offers', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const rides = await response.json();
+                const container = document.getElementById('myRides');
+                
+                if (rides.length === 0) {
+                    container.innerHTML = '<p>No rides offered yet.</p>';
+                } else {
+                    container.innerHTML = rides.map(ride => `
+                        <div class="ride-card">
+                            <h4>${ride.origin} → ${ride.destination}</h4>
+                            <div class="ride-info">
+                                <span>📅 ${new Date(ride.departure_time).toLocaleString()}</span>
+                                <span>💺 ${ride.remaining_seats}/${ride.available_seats} seats available</span>
+                                <span>💰 ${ride.price_per_seat} per seat</span>
+                                <span>👥 ${ride.total_passengers} passengers</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading rides:', error);
+            }
+        }
+
+        // Load my bookings
+        async function loadMyBookings() {
+            try {
+                const response = await fetch('http://localhost:3000/api/rides/my-bookings', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const bookings = await response.json();
+                const container = document.getElementById('myBookings');
+                
+                if (bookings.length === 0) {
+                    container.innerHTML = '<p>No bookings yet.</p>';
+                } else {
+                    container.innerHTML = bookings.map(booking => `
+                        <div class="ride-card">
+                            <h4>${booking.origin} → ${booking.destination}</h4>
+                            <div class="ride-info">
+                                <span>📅 ${new Date(booking.departure_time).toLocaleString()}</span>
+                                <span>👤 Driver: ${booking.driver_name}</span>
+                                <span>📞 ${booking.driver_phone}</span>
+                                <span>💺 ${booking.seats_booked} seat(s) booked</span>
+                            </div>
+                            <div class="ride-actions">
+                                <button onclick="cancelBooking(${booking.id})" class="btn btn-danger">Cancel Booking</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+            }
+        }
+
+        // Cancel booking
+        async function cancelBooking(bookingId) {
+            if (!confirm('Are you sure you want to cancel this booking?')) return;
+            
+            try {
+                const response = await fetch(`http://localhost:3000/api/rides/booking/${bookingId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    alert('Booking cancelled successfully');
+                    loadMyBookings();
+                } else {
+                    alert('Failed to cancel booking');
+                }
+            } catch (error) {
+                alert('Error cancelling booking');
+            }
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // Load data on page load
+        loadMyRides();
+        loadMyBookings();
+    </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Rides - CarPool</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="dashboard.html"><h1 class="logo">CarPool</h1></a>
+            <div class="nav-links">
+                <a href="dashboard.html" class="btn btn-outline">Back to Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="search-container">
+        <h2>Search for Rides</h2>
+        <form id="searchForm" class="search-form">
+            <div class="form-group">
+                <label for="origin">From</label>
+                <input type="text" id="origin" placeholder="Enter origin city">
+            </div>
+            <div class="form-group">
+                <label for="destination">To</label>
+                <input type="text" id="destination" placeholder="Enter destination">
+            </div>
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date">
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    <div class="results-container">
+        <div id="searchResults"></div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Search form submission
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const params = new URLSearchParams();
+            const origin = document.getElementById('origin').value;
+            const destination = document.getElementById('destination').value;
+            const date = document.getElementById('date').value;
+            
+            if (origin) params.append('origin', `%${origin}%`);
+            if (destination) params.append('destination', `%${destination}%`);
+            if (date) params.append('date', date);
+            
+            try {
+                const response = await fetch(`http://localhost:3000/api/rides/search?${params}`);
+                const rides = await response.json();
+                
+                displayResults(rides);
+            } catch (error) {
+                alert('Error searching for rides');
+            }
+        });
+
+        function displayResults(rides) {
+            const container = document.getElementById('searchResults');
+            
+            if (rides.length === 0) {
+                container.innerHTML = '<div class="no-results">No rides found matching your criteria.</div>';
+            } else {
+                container.innerHTML = '<h3>Available Rides</h3>' + rides.map(ride => `
+                    <div class="ride-card">
+                        <h4>${ride.origin} → ${ride.destination}</h4>
+                        <div class="ride-info">
+                            <span>📅 ${new Date(ride.departure_time).toLocaleString()}</span>
+                            <span>👤 Driver: ${ride.driver_name}</span>
+                            <span>📞 ${ride.driver_phone}</span>
+                            <span>💺 ${ride.remaining_seats} seats available</span>
+                            <span>💰 ${ride.price_per_seat} per seat</span>
+                        </div>
+                        <div class="ride-actions">
+                            ${localStorage.getItem('token') ? 
+                                `<button onclick="bookRide(${ride.id})" class="btn btn-primary">Book Now</button>` :
+                                `<a href="login.html" class="btn btn-primary">Login to Book</a>`
+                            }
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function bookRide(rideId) {
+            const seats = prompt('How many seats would you like to book?', '1');
+            if (!seats || isNaN(seats) || seats < 1) return;
+            
+            try {
+                const response = await fetch(`http://localhost:3000/api/rides/book/${rideId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ seats_booked: parseInt(seats) })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Ride booked successfully!');
+                    window.location.href = 'dashboard.html';
+                } else {
+                    alert(data.error || 'Failed to book ride');
+                }
+            } catch (error) {
+                alert('Error booking ride');
+            }
+        }
+
+        // Load all rides on page load
+        window.addEventListener('load', () => {
+            document.getElementById('searchForm').dispatchEvent(new Event('submit'));
+        });
+    </script>
+</body>
+</html>

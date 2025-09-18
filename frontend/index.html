@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarPool - Share Your Ride</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="logo">CarPool</h1>
+            <div class="nav-links">
+                <a href="./login.html" class="btn btn-outline">Login</a>
+                <a href="./signup.html" class="btn btn-primary">Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Share Your Journey, Save Together</h2>
+            <p>Connect with travelers going your way. Save money, reduce emissions, make friends.</p>
+            <div class="hero-buttons">
+                <a href="searchRide.html" class="btn btn-primary btn-lg">Find a Ride</a>
+                <a href="offerRide.html" class="btn btn-outline btn-lg">Offer a Ride</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <h2>Why Choose CarPool?</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>💰 Save Money</h3>
+                    <p>Split fuel costs and travel expenses with fellow riders</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🌍 Eco-Friendly</h3>
+                    <p>Reduce carbon footprint by sharing rides</p>
+                </div>
+                <div class="feature-card">
+                    <h3>👥 Meet People</h3>
+                    <p>Connect with like-minded travelers</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🔒 Safe & Secure</h3>
+                    <p>Verified users and secure booking system</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="main.js"></script>
+    <script>
+        // Redirect to dashboard if already logged in
+        if (localStorage.getItem('token')) {
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>
